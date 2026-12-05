@@ -22,7 +22,7 @@ import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
 import net.fabricmc.loader.api.FabricLoader;
 
 public class NekoPetClient implements ClientModInitializer {
-    private static final int SIZE = 32;
+    private static final int SIZE = 64;
     private static final int DARK = 0xFF3C261E;
     private static final int WHITE = 0xFFFFFFFF;
     private static final int BLUE = 0xFF7FC8FF;
@@ -98,73 +98,97 @@ public class NekoPetClient implements ClientModInitializer {
         ".........KWWWWKWWKWWWWK.........",
         "..........KKKKKKKKKKKK.........."
     };
-    private static final String[] GIRL_A = {
-        "................................",
-        "......K...................K.....",
-        ".....KKL.................KKL....",
-        "....KLLLL...............KKKLK...",
-        "....KLPPLLKK.........KKKKKPLK...",
-        "....KLPKKKKLKKKKKKKKKLKKKPPLK...",
-        "....KLPKKLHLLKLLLLLLLKHKKPPLK...",
-        "....KLLLLKKKKLKKKKKVKKKHKKKLK...",
-        "....KKKHKKVVLLLLVVLLVVVKKKKKK...",
-        "....KKKHKLLLLLLLVVVVVVVKKBBKKK..",
-        "......KKLLLLLLLLVVVVVVVKKBWKK...",
-        "......HKLLLLLLLLVVVVVVVKKBBKLK..",
-        ".....KHHKLLHLLLLSVVVSHVKKKKKKK..",
-        ".....KHHKLHHSLSSSSVSSHHHHKKKKKK.",
-        ".....KHHHHHHSSSSSSSSSHHHHHWKLLK.",
-        ".....HHHHHHSSSSSSSSSSSHHHWWWLLK.",
-        ".....HHHHHHSSSSSSSSSSSHHHHWKLLK.",
-        ".....HHHHHSSSSSSSSSSSSSHHHWKLK..",
-        "....KHHHPPSSSSSSPSSSSSPPHHHKLK..",
-        "....KHHHHHSSSSSSSSSSSSSHHHHKLK..",
-        "....KKHHHHSSSSSSSSSSSSSHHHHKLK..",
-        "....KKHHHSKSSKKKKKKKSSKSHHHKK...",
-        ".....KHHHLKKKKKCCCKKKKKLHHKKK...",
-        ".....KKHHKKKKKKCCCKKKKKLHHKK....",
-        "......KKKWKKKKKCCCKKKKKKKKK.....",
-        "......KKWWWKKWWWWWWWKKWWWKK.....",
-        ".......KKWWWBWWWWWWWBWWWKK......",
-        ".......KKKWKWWWWWWWWLKKWKK......",
-        "........KKKBVLLLLLLLVBKK........",
-        "........KKKWWWWWWWWWWWKK........",
-        ".........KKKKKKKKKKKKKKK........",
-        "............KKKKKKKKK..........."
+    // 依照使用者提供的原始貓娘插圖，轉成 64x64 像素色盤圖；'.' 為透明。
+    private static final int[] GIRL_PALETTE = {
+        0xFFFCF6F8,
+        0xFFFEEEEF,
+        0xFFFDECEF,
+        0xFFF4E6EE,
+        0xFFE9D8E7,
+        0xFFE0D0E0,
+        0xFFDCCEDE,
+        0xFFE0CCE0,
+        0xFFDACBDF,
+        0xFFD4C5DC,
+        0xFFD1B4CB,
+        0xFFB7A7C1,
+        0xFFB197B5,
+        0xFFA88CAD,
+        0xFF8E7C9C,
+        0xFF7B607E,
+        0xFF614F6E,
+        0xFF513F5C,
+        0xFF42354D,
+        0xFF34273E,
+        0xFF21162A,
+        0xFF04000B,
+        0xFF000000
     };
-    private static final String[] GIRL_B = {
-        "................................",
-        "......K...................K.....",
-        ".....KKL.................KKL....",
-        "....KLLLL...............KKKLK...",
-        "....KLPPLLKK.........KKKKKPLK...",
-        "....KLPKKKKLKKKKKKKKKLKKKPPLK...",
-        "....KLPKKLHLLKLLLLLLLKHKKPPLK...",
-        "....KLLLLKKKKLKKKKKVKKKHKKKLK...",
-        "....KKKHKKVVLLLLVVLLVVVKKKKKK...",
-        "....KKKHKLLLLLLLVVVVVVVKKBBKKK..",
-        "......KKLLLLLLLLVVVVVVVKKBWKK...",
-        "......HKLLLLLLLLVVVVVVVKKBBK....",
-        ".....KHHKLLHLLLLSVVVSHVKKKKKKK..",
-        ".....KHHKLHHSLSSSSVSSHHHHKKKKKK.",
-        ".....KHHHHHHSSSSSSSSSHHHHHWKLLK.",
-        ".....HHHHHHSSSSSSSSSSSHHHWWWLLKK",
-        ".....HHHHHHSSSSSSSSSSSHHHHWKKLLK",
-        ".....HHHHHSSSSSSSSSSSSSHHHWKLLL.",
-        "....KHHHPPSSSSSSPSSSSSPPHHHKKLLK",
-        "....KHHHHHSSSSSSSSSSSSSHHHHKLLKK",
-        "....KKHHHHSSSSSSSSSSSSSHHHHKLLK.",
-        "....KKHHHSKSSKKKKKKKSSKSHHHKLLK.",
-        ".....KHHHLKKKKKCCCKKKKKLHHKKKKK.",
-        ".....KKHHKKKKKKCCCKKKKKLHHKKK...",
-        "......KKKWKKKKKCCCKKKKKKKKKK....",
-        "......KKWWWKKWWWWWWWKKWWWKK.....",
-        ".......KKWWWBWWWWWWWBWWWKK......",
-        ".......KKKWKWWWWWWWWLKKWKK......",
-        "........KKKBVLLLLLLLVBKK........",
-        "........KKKWWWWWWWWWWWKK........",
-        ".........KKKKKKKKKKKKKKK........",
-        "............KKKKKKKKK..........."
+    private static final String[] GIRL_ART = {
+        "..................................IA............................",
+        "................................JAADJ...........................",
+        "..............................59AADBB...........................",
+        "........................JH..JFAAADFBB...........................",
+        "....................GGCC6AAAAAAAF4FDBJ..........................",
+        "...................KAG877779AEAA444EBI..........................",
+        ".................CECD7FGG977675H454BBB..........................",
+        ".............IF9FHG6776E99G77997G44BBB6.........................",
+        ".........JJ7A9999F6F5G77669I779E9F44G86.........................",
+        ".........DFA9999F6A66B767C77G959IGE5BFH4LK......................",
+        ".........BCDEEDD76E6676777B57G5LIIIFDDLJJH......................",
+        ".........LBD14BC6566G76776A36779IILJLLLJII......................",
+        "..........BB44665666H6B311C677A6IIIIK5IIIIL.....................",
+        "..........DBD4F7B666H541CG99C779JIIIL1LLLIL.....................",
+        "..........LB44F61317BF6E7D7A697HKJLLL1KLLLL.....................",
+        "...........BB88661669677BA7H7G77ALJEF5BKH.......................",
+        "...........JBE776767A7B7799HHCE6C7A7KCKIIK......................",
+        "...........JHF66777789D7767G29D7H797IFGLIIIL....................",
+        "...........A9F767777996A77A7335HD979II4KEIK4....................",
+        "...........59G7C7777FE776777D3KKLICDLI5KKC.........G94444.......",
+        "..........G19G7C666F836C7B6HILGHCI79BIMLI9H......499944444......",
+        "..........F1999D6AG653EC56D8BJGE1G78FG9MIA7......9999444446.....",
+        "..........11C7BD6GD6H2J6G86GH2BE5H88DJ9FIL66.....999E944449.....",
+        "..........11G9AD66DBKJHKF3G3335588E8EHE7IJ6G1....69DDD5444AI....",
+        "..........119HAE66KK9KGE3233335555D7FI961D7H.....EEDH.KAAAAI....",
+        "...........IAGA8566K11BD333333448L76CI997I651.....II...AAAAI....",
+        "...........F4E97F6661455433232324L76C96H79HA1H.........EAAAI....",
+        "...........A1EGA9H6H9G85433BB332F5B6I7GFI67H1A.........AAAAI....",
+        "...........C1FAIFG5GHH543223236DE597HK6FGH98AF.........AAAAI....",
+        "............FH7GHEDHC5FG54345HDDJJ76H54DEE9A11I........AAAE.....",
+        ".............7CJGHADF6BGGDKKJDDGK799I3325D9D1E........JAACD.....",
+        "............FF1IHHFI3A7DECIJLCLLI6G733334C9AHF........JAADE.....",
+        "............DC1J8FFD4G9AHDIIIMLIIJ5933333CEC9....D...1AAEEJ.....",
+        "...........H1A1E9AF532C9DDJLL19KILB633333CE958I.1....KEEED......",
+        "...........H111HB9FF2G8973JIKHEKIB6AE2333HE7JHGF....GEEEEJ......",
+        "...........A11F999KC83CFFIIL2EDHII7H3323JLE6A411...JEEEED.......",
+        "...........51G589E4CD459D3I23233II6JD223IHDF9E11..GEEEEE........",
+        "...........CG1GCAIF414EA32333433L3A643354LLH6HEIFDEEEED.........",
+        "............GF99DGIBLI8A222332322248BFDD1MKLLFHEEEEEGD..........",
+        "............1999FFKLLIJG73333332223F6E554LKKKGKKFDHA............",
+        "........6.HE99FE5IJLMLC5CCE33D2222GCIIJL4KKKGIKKKDFE............",
+        ".........G6AB1AEAELKLK6I6C4DGHH4D6B55KLLLMKKDKKKIJK9F...........",
+        "..........HH157EDEEKLJEJLF4C44F44E655KLLJKHEKIIIKIJK69C.........",
+        "..........911G65GEMLKJEJHGGC4444HKK55ILLL1GIKIIIIKJJ99971.......",
+        ".........C611H77GEK4JFC5LJJK4LLLHII6H6KLLLIIJIIJIKLKE99HF.......",
+        "........CF71D97EEEG444C54LKKLKKLLK6JB5KCKHIKIFCEBKJLF68G9.......",
+        ".......9GH7G999EEEK4DGBFGDLLLLKKL9FG44KKHJJCC44F4FJK99DDED......",
+        "......GHC578ECEEEEHFIIE824KKILLKE6EEBCB6IG569FDF4FBDJLDCD.......",
+        ".....5GD67696DEEHEEFKKB322GLGLKL7543DEKLBEGDDKDDD444HJED6.......",
+        ".....D57675ED9CFEFHLLK83222CFLJ6GH2224KD5GB23I3235DAJH1EF4HC....",
+        "....HDFF67FIE97EDIKKJKK2222FDLLED33233K5D423133234BIFB1GEH1I....",
+        "....1E9H79IG979EHFKKKIF2222ECBCCD23233FD3322I22234DDDJ11GG......",
+        ".......A799FHBB7DGAEDCCH222ICCFCD3322LFLKJHHL22225GD5BE1DI......",
+        ".......HBB611FD69HFH1CFD2222KJDCH33224JGGGGGKJ4336KK55EI........",
+        ".........EAFF...DEHBKHKK2222KKKCJ3225LHGGGGG2LJL5JKKKE..........",
+        "..........77AGH..EDHHHIKI322FKKLF322LJGGGGGGGHK45KKKKC..........",
+        "........H9DJ..F.IEMHHHHKKF44GKLL8235LJGGGFGGGHKDKKKKKJ..........",
+        "................H1JIHHIK444444BGG846LHGGGGGGHIJKJJLLL...........",
+        "..................JIIIIK4GEBGFIAD4C6LHHGGGGHIJLKIH..............",
+        "..................MKIIKK32223EL35DB5LJHHHHHIJLJJ................",
+        "...................KKKKI32232632223BLJIHHHIJLKK.................",
+        ".......................B322324342323.KJJJJJKKK..................",
+        "........................JKJGG4333383..KJJJLE....................",
+        "..............................I4J5HE............................"
     };
 
     private static boolean girl = true;
@@ -274,67 +298,95 @@ public class NekoPetClient implements ClientModInitializer {
                 && (client.level.isDarkOutside() || time - lastActive > IDLE_MILLIS);
 
         boolean second = (time / (sleeping ? 1500 : 500)) % 2 != 0;
-        String[] art = girl ? (second ? GIRL_B : GIRL_A) : (second ? CAT_B : CAT_A);
-        for (int y = 0; y < SIZE; y++) {
-            for (int x = 0; x < SIZE; x++) {
-                int color = color(art[y].charAt(x));
-                if (color != 0) rect(graphics, x, y, 1, 1, color);
-            }
-        }
 
-        // 貓娘專屬裝飾：右側黑紫蝴蝶結、十字飾品與髮絲亮點。
         if (girl) {
-            rect(graphics, 24, 7, 3, 1, 0xFF30283D);
-            rect(graphics, 23, 8, 5, 3, 0xFF30283D);
-            rect(graphics, 24, 9, 3, 1, 0xFF51445F);
-            rect(graphics, 25, 11, 1, 3, 0xFF30283D);
-            rect(graphics, 24, 13, 3, 1, 0xFFE9E1F2);
-            rect(graphics, 25, 12, 1, 3, 0xFFE9E1F2);
-            rect(graphics, 6, 8, 2, 1, 0xFFF5EDFF);
-            rect(graphics, 10, 6, 2, 1, 0xFFF5EDFF);
-        }
-
-        int eyeY = girl ? 12 : 10;
-        int mouthY = girl ? 19 : 18;
-
-        if (sleeping) {
-            rect(graphics, 8, eyeY + 3, 5, 1, DARK);
-            rect(graphics, 19, eyeY + 3, 5, 1, DARK);
-            rect(graphics, 15, mouthY, 2, 1, DARK);
-            int rise = (int) (time / 400 % 4);
-            drawZ(graphics, 27, 6 - rise);
-            drawZ(graphics, 31, -1 - rise);
-            return;
-        }
-
-        int lookX = 0;
-        int lookY = 0;
-        if (chatting) {
-            lookX = direction(mouseX - (left + 16));
-            lookY = direction(mouseY - (top + eyeY + 2));
-        }
-        boolean blink = !worried && time % 4000 < 200;
-        drawEye(graphics, 8, eyeY, lookX, lookY, blink);
-        drawEye(graphics, 19, eyeY, lookX, lookY, blink);
-
-        if (time < meowUntil) {                 // 張嘴喵
-            rect(graphics, 14, mouthY - 1, 4, 3, DARK);
-            rect(graphics, 15, mouthY, 2, 1, 0xFFF0828C);
-        } else if (worried) {                   // 八字眉、下彎嘴、冒汗
-            for (int i = 0; i < 5; i++) {
-                rect(graphics, 8 + i, eyeY - 1 - i / 2, 1, 1, DARK);
-                rect(graphics, 23 - i, eyeY - 1 - i / 2, 1, 1, DARK);
+            // 貓娘使用由原圖轉換的 64x64 色盤像素圖。站立呼吸時上下輕微浮動。
+            int bob = sleeping ? 0 : (second ? 1 : 0);
+            for (int y = 0; y < 64; y++) {
+                String row = GIRL_ART[y];
+                for (int x = 0; x < 64; x++) {
+                    char c = row.charAt(x);
+                    if (c == '.') continue;
+                    int index = Character.digit(c, 36) - 1;
+                    if (index >= 0 && index < GIRL_PALETTE.length) {
+                        rectAt(graphics, x, y + bob, 1, 1, GIRL_PALETTE[index]);
+                    }
+                }
             }
-            rect(graphics, 14, mouthY, 4, 1, DARK);
-            rect(graphics, 13, mouthY + 1, 1, 1, DARK);
-            rect(graphics, 18, mouthY + 1, 1, 1, DARK);
-            int drop = (int) (time / 200 % 4);
-            rect(graphics, 28, 8 + drop, 1, 1, BLUE);
-            rect(graphics, 27, 9 + drop, 3, 3, BLUE);
+            drawGirlFace(graphics, time, chatting, sleeping, worried, mouseX, mouseY, bob);
+            if (sleeping) {
+                int rise = (int) (time / 400 % 4);
+                drawZ(graphics, 55, 10 - rise);
+                drawZ(graphics, 60, 3 - rise);
+            }
         } else {
-            rect(graphics, 14, mouthY, 1, 1, DARK);
-            rect(graphics, 15, mouthY + 1, 2, 1, DARK);
-            rect(graphics, 17, mouthY, 1, 1, DARK);
+            // 原本的小貓仍沿用原有 32x32 圖案，放大兩倍以配合新的點擊區域。
+            String[] art = second ? CAT_B : CAT_A;
+            for (int y = 0; y < 32; y++) {
+                for (int x = 0; x < 32; x++) {
+                    int color = color(art[y].charAt(x));
+                    if (color != 0) rectAt(graphics, x * 2, y * 2, 2, 2, color);
+                }
+            }
+
+            int eyeY = 20;
+            int mouthY = 36;
+            if (sleeping) {
+                rect(graphics, 16, eyeY + 6, 10, 2, DARK);
+                rect(graphics, 38, eyeY + 6, 10, 2, DARK);
+                rect(graphics, 30, mouthY, 4, 2, DARK);
+                int rise = (int) (time / 400 % 4);
+                drawZ(graphics, 54, 10 - rise);
+                drawZ(graphics, 60, 3 - rise);
+                return;
+            }
+
+            int lookX = chatting ? direction(mouseX - (left + 32)) * 2 : 0;
+            int lookY = chatting ? direction(mouseY - (top + eyeY + 4)) * 2 : 0;
+            boolean blink = !worried && time % 4000 < 200;
+            drawEyeScaled(graphics, 16, eyeY, lookX, lookY, blink);
+            drawEyeScaled(graphics, 38, eyeY, lookX, lookY, blink);
+            if (time < meowUntil) {
+                rect(graphics, 28, mouthY - 2, 8, 6, DARK);
+                rect(graphics, 30, mouthY, 4, 2, 0xFFF0828C);
+            } else if (worried) {
+                rect(graphics, 28, mouthY, 8, 2, DARK);
+                rect(graphics, 26, mouthY + 2, 2, 2, DARK);
+                rect(graphics, 36, mouthY + 2, 2, 2, DARK);
+                int drop = (int) (time / 200 % 4);
+                rect(graphics, 54, 16 + drop, 2, 2, BLUE);
+                rect(graphics, 52, 18 + drop, 6, 6, BLUE);
+            }
+        }
+    }
+
+    private static void drawGirlFace(GuiGraphicsExtractor graphics, long time, boolean chatting,
+                                     boolean sleeping, boolean worried, double mouseX, double mouseY, int bob) {
+        // 眼睛位置對應原圖縮放後的臉部；眨眼時以短線覆蓋眼睛。
+        int eyeLeftX = 18;
+        int eyeLeftY = 28 + bob;
+        int eyeRightX = 34;
+        int eyeRightY = 27 + bob;
+        if (sleeping || (!worried && time % 4200 < 180)) {
+            rectAt(graphics, eyeLeftX, eyeLeftY + 3, 7, 2, DARK);
+            rectAt(graphics, eyeRightX, eyeRightY + 3, 7, 2, DARK);
+        } else if (worried) {
+            rectAt(graphics, eyeLeftX, eyeLeftY, 7, 2, DARK);
+            rectAt(graphics, eyeRightX, eyeRightY, 7, 2, DARK);
+            int drop = (int) (time / 220 % 4);
+            rectAt(graphics, 44, 31 + drop + bob, 2, 3, BLUE);
+        } else if (chatting) {
+            int dx = direction(mouseX - (left + 32));
+            int dy = direction(mouseY - (top + 30));
+            rectAt(graphics, eyeLeftX + 2 + dx, eyeLeftY + 2 + dy, 2, 2, 0xFF30233B);
+            rectAt(graphics, eyeRightX + 2 + dx, eyeRightY + 2 + dy, 2, 2, 0xFF30233B);
+        }
+
+        if (time < meowUntil) {
+            rectAt(graphics, 28, 35 + bob, 5, 4, 0xFF493044);
+            rectAt(graphics, 29, 37 + bob, 3, 1, 0xFFF0829C);
+        } else if (worried) {
+            rectAt(graphics, 29, 36 + bob, 4, 2, 0xFF493044);
         }
     }
 
@@ -343,20 +395,29 @@ public class NekoPetClient implements ClientModInitializer {
         graphics.fill(left + x, top + y, left + x + w, top + y + h, color);
     }
 
+    private static void rectAt(GuiGraphicsExtractor graphics, int x, int y, int w, int h, int color) {
+        graphics.fill(left + x, top + y, left + x + w, top + y + h, color);
+    }
+
+    private static void drawEyeScaled(GuiGraphicsExtractor graphics, int x, int y,
+                                      int lookX, int lookY, boolean blink) {
+        if (blink) {
+            rect(graphics, x, y + 6, 10, 2, DARK);
+            return;
+        }
+        rect(graphics, x, y, 10, 10, WHITE);
+        rect(graphics, x + 2 + lookX, y + 2 + lookY, 6, 6, DARK);
+        rect(graphics, x + 2 + lookX, y + 2 + lookY, 2, 2, WHITE);
+    }
+
     private static void drawEye(GuiGraphicsExtractor graphics, int x, int y, int lookX, int lookY, boolean blink) {
         if (blink) {
             rect(graphics, x, y + 3, 5, 1, DARK);
             return;
         }
         rect(graphics, x, y, 5, 5, WHITE);
-        if (girl) {
-            rect(graphics, x + 1 + lookX, y + 1 + lookY, 3, 3, 0xFF9B4E91);
-            rect(graphics, x + 2 + lookX, y + 2 + lookY, 2, 2, 0xFF542B67);
-            rect(graphics, x + 1 + lookX, y + 1 + lookY, 1, 1, WHITE);
-        } else {
-            rect(graphics, x + 1 + lookX, y + 1 + lookY, 3, 3, DARK);
-            rect(graphics, x + 1 + lookX, y + 1 + lookY, 1, 1, WHITE);
-        }
+        rect(graphics, x + 1 + lookX, y + 1 + lookY, 3, 3, DARK);
+        rect(graphics, x + 1 + lookX, y + 1 + lookY, 1, 1, WHITE);
     }
 
     private static void drawZ(GuiGraphicsExtractor graphics, int x, int y) {
@@ -412,12 +473,11 @@ public class NekoPetClient implements ClientModInitializer {
             case 'D' -> 0xFFCD7028;
             case 'W' -> 0xFFFFF4E1;
             case 'P' -> 0xFFF0828C;
-            case 'H' -> 0xFF776391; // 銀紫髮陰影
-            case 'L' -> 0xFFAE9BC6; // 銀紫髮中間色
-            case 'V' -> 0xFFE0D5EF; // 銀紫髮亮部
-            case 'S' -> 0xFFFFE0D3; // 膚色
-            case 'B' -> 0xFF30273D; // 哥德風深紫黑服裝
-            case 'C' -> 0xFF8570A9; // 深紫裝飾
+            case 'H' -> 0xFF965A46;
+            case 'L' -> 0xFFB9785A;
+            case 'S' -> 0xFFFFDEC4;
+            case 'B' -> 0xFF6E96E1;
+            case 'C' -> 0xFF5073BE;
             default -> 0;
         };
     }
