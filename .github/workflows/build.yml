@@ -13,7 +13,8 @@ jobs:
         with:
           gradle-version: '9.8.2'
       - run: gradle build
+        working-directory: NekoPet_mod_source
       - uses: actions/upload-artifact@v7
         with:
           name: nekopet-mod
-          path: build/libs/*.jar
+          path: NekoPet_mod_source/build/libs/*.jar
