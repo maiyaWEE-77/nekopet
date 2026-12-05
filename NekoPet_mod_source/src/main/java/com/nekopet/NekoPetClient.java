@@ -99,72 +99,72 @@ public class NekoPetClient implements ClientModInitializer {
         "..........KKKKKKKKKKKK.........."
     };
     private static final String[] GIRL_A = {
-        ".....K....................K.....",
-        ".....KKK................KKK.....",
-        ".....KHHKK............KKHHK.....",
-        ".....KHPHHKKKKKKKKKKKKHHPHK.....",
-        ".....KHPPHHHHLLLHHHHHHHPPHK.....",
-        ".....KHPPHHLLHHHHHHHHHHPPHK.....",
-        ".....KHPHHLHHHHHHHHHHHHHPHK.....",
-        ".....KHHHLHHHHHHHHHHHHHHHHK.....",
-        ".....KHHLHHHHHHHHHHHHHHHHHK.....",
-        ".....KHHHHHHHHHHSHHHHHHHHHK.....",
-        "....KKHHHHSHHHSSSSHHHSSHHHKK....",
-        "....KHHHHSSSHSSSSSSHSSSSHHHK....",
-        "...KHHHHSSSSSSSSSSSSSSSSHHHHK...",
-        "...KHHHSSSSSSSSSSSSSSSSSSHHHK...",
-        "...KHHKSSSSSSSSSSSSSSSSSSKHHK...",
-        "...KHHKSSSSSSSSSSSSSSSSSSKHHK...",
-        "...KHHKSSSSSSSSSSSSSSSSSSKHHK...",
-        "...KHHHPPPSSSSSSSSSSSSPPPHHHK...",
-        "....KHHKSSSSSSSSSSSSSSSSKHHK....",
-        "....KHHHKSSSSSSSSSSSSSSKHHHKK...",
-        ".....KHHHKSSSSSSSSSSSSKHHHKHHK..",
-        ".....KHHHHKKKSSSSSSKKKHHHHKHHK..",
-        "......KHHKKBBKKKKKKBBKKHHKKHHHK.",
-        ".......KHKBBBBBBBBBBBBKHK.KKHHK.",
-        "........KBBBBWBBBBWBBBBK...KHHK.",
-        "........KBBBBWBBBBWBBBBK...KHK..",
-        "........KBBBBWBBBBWBBBBK..KHHK..",
-        "........KBBBBWBBBBWBBBBKKKKHHK..",
-        ".......KKKBBBBBBBBBBBBKKKHHHH...",
-        ".......KSKBBCCCCCCCCBBKSKHKKK...",
-        ".......KKKKBCCCCCCCCBKKKKK......",
-        "...........KKKKKKKKKK.K........."
+        "................................",
+        "......K...................K.....",
+        ".....KKL.................KKL....",
+        "....KLLLL...............KKKLK...",
+        "....KLPPLLKK.........KKKKKPLK...",
+        "....KLPKKKKLKKKKKKKKKLKKKPPLK...",
+        "....KLPKKLHLLKLLLLLLLKHKKPPLK...",
+        "....KLLLLKKKKLKKKKKVKKKHKKKLK...",
+        "....KKKHKKVVLLLLVVLLVVVKKKKKK...",
+        "....KKKHKLLLLLLLVVVVVVVKKBBKKK..",
+        "......KKLLLLLLLLVVVVVVVKKBWKK...",
+        "......HKLLLLLLLLVVVVVVVKKBBKLK..",
+        ".....KHHKLLHLLLLSVVVSHVKKKKKKK..",
+        ".....KHHKLHHSLSSSSVSSHHHHKKKKKK.",
+        ".....KHHHHHHSSSSSSSSSHHHHHWKLLK.",
+        ".....HHHHHHSSSSSSSSSSSHHHWWWLLK.",
+        ".....HHHHHHSSSSSSSSSSSHHHHWKLLK.",
+        ".....HHHHHSSSSSSSSSSSSSHHHWKLK..",
+        "....KHHHPPSSSSSSPSSSSSPPHHHKLK..",
+        "....KHHHHHSSSSSSSSSSSSSHHHHKLK..",
+        "....KKHHHHSSSSSSSSSSSSSHHHHKLK..",
+        "....KKHHHSKSSKKKKKKKSSKSHHHKK...",
+        ".....KHHHLKKKKKCCCKKKKKLHHKKK...",
+        ".....KKHHKKKKKKCCCKKKKKLHHKK....",
+        "......KKKWKKKKKCCCKKKKKKKKK.....",
+        "......KKWWWKKWWWWWWWKKWWWKK.....",
+        ".......KKWWWBWWWWWWWBWWWKK......",
+        ".......KKKWKWWWWWWWWLKKWKK......",
+        "........KKKBVLLLLLLLVBKK........",
+        "........KKKWWWWWWWWWWWKK........",
+        ".........KKKKKKKKKKKKKKK........",
+        "............KKKKKKKKK..........."
     };
     private static final String[] GIRL_B = {
-        ".....K....................K.....",
-        ".....KKK................KKK.....",
-        ".....KHHKK............KKHHK.....",
-        ".....KHPHHKKKKKKKKKKKKHHPHK.....",
-        ".....KHPPHHHHLLLHHHHHHHPPHK.....",
-        ".....KHPPHHLLHHHHHHHHHHPPHK.....",
-        ".....KHPHHLHHHHHHHHHHHHHPHK.....",
-        ".....KHHHLHHHHHHHHHHHHHHHHK.....",
-        ".....KHHLHHHHHHHHHHHHHHHHHK.....",
-        ".....KHHHHHHHHHHSHHHHHHHHHK.....",
-        "....KKHHHHSHHHSSSSHHHSSHHHKK....",
-        "....KHHHHSSSHSSSSSSHSSSSHHHK....",
-        "...KHHHHSSSSSSSSSSSSSSSSHHHHK...",
-        "...KHHHSSSSSSSSSSSSSSSSSSHHHK...",
-        "...KHHKSSSSSSSSSSSSSSSSSSKHHK...",
-        "...KHHKSSSSSSSSSSSSSSSSSSKHHK...",
-        "...KHHKSSSSSSSSSSSSSSSSSSKHHK...",
-        "...KHHHPPPSSSSSSSSSSSSPPPHHHK...",
-        "....KHHKSSSSSSSSSSSSSSSSKHHK....",
-        "....KHHHKSSSSSSSSSSSSSSKHHHK....",
-        ".....KHHHKSSSSSSSSSSSSKHHHK.....",
-        ".....KHHHHKKKSSSSSSKKKHHHHK.....",
-        "......KHHKKBBKKKKKKBBKKHHK..KHHK",
-        ".......KHKBBBBBBBBBBBBKHK...KHHK",
-        "........KBBBBWBBBBWBBBBK....KHHK",
-        "........KBBBBWBBBBWBBBBK....KHHK",
-        "........KBBBBWBBBBWBBBBK...KKHHK",
-        "........KBBBBWBBBBWBBBBK...KHHHK",
-        ".......KKKBBBBBBBBBBBBKKKKKKHHK.",
-        ".......KSKBBCCCCCCCCBBKSKHHHHHK.",
-        ".......KKKKBCCCCCCCCBKKKKHHHHK..",
-        "...........KKKKKKKKKK.KKKKKKK..."
+        "................................",
+        "......K...................K.....",
+        ".....KKL.................KKL....",
+        "....KLLLL...............KKKLK...",
+        "....KLPPLLKK.........KKKKKPLK...",
+        "....KLPKKKKLKKKKKKKKKLKKKPPLK...",
+        "....KLPKKLHLLKLLLLLLLKHKKPPLK...",
+        "....KLLLLKKKKLKKKKKVKKKHKKKLK...",
+        "....KKKHKKVVLLLLVVLLVVVKKKKKK...",
+        "....KKKHKLLLLLLLVVVVVVVKKBBKKK..",
+        "......KKLLLLLLLLVVVVVVVKKBWKK...",
+        "......HKLLLLLLLLVVVVVVVKKBBK....",
+        ".....KHHKLLHLLLLSVVVSHVKKKKKKK..",
+        ".....KHHKLHHSLSSSSVSSHHHHKKKKKK.",
+        ".....KHHHHHHSSSSSSSSSHHHHHWKLLK.",
+        ".....HHHHHHSSSSSSSSSSSHHHWWWLLKK",
+        ".....HHHHHHSSSSSSSSSSSHHHHWKKLLK",
+        ".....HHHHHSSSSSSSSSSSSSHHHWKLLL.",
+        "....KHHHPPSSSSSSPSSSSSPPHHHKKLLK",
+        "....KHHHHHSSSSSSSSSSSSSHHHHKLLKK",
+        "....KKHHHHSSSSSSSSSSSSSHHHHKLLK.",
+        "....KKHHHSKSSKKKKKKKSSKSHHHKLLK.",
+        ".....KHHHLKKKKKCCCKKKKKLHHKKKKK.",
+        ".....KKHHKKKKKKCCCKKKKKLHHKKK...",
+        "......KKKWKKKKKCCCKKKKKKKKKK....",
+        "......KKWWWKKWWWWWWWKKWWWKK.....",
+        ".......KKWWWBWWWWWWWBWWWKK......",
+        ".......KKKWKWWWWWWWWLKKWKK......",
+        "........KKKBVLLLLLLLVBKK........",
+        "........KKKWWWWWWWWWWWKK........",
+        ".........KKKKKKKKKKKKKKK........",
+        "............KKKKKKKKK..........."
     };
 
     private static boolean girl = true;
@@ -412,11 +412,12 @@ public class NekoPetClient implements ClientModInitializer {
             case 'D' -> 0xFFCD7028;
             case 'W' -> 0xFFFFF4E1;
             case 'P' -> 0xFFF0828C;
-            case 'H' -> 0xFF8E82A8; // 銀紫髮陰影
-            case 'L' -> 0xFFD8CDED; // 銀紫髮亮部
-            case 'S' -> 0xFFFFDEC9; // 膚色
-            case 'B' -> 0xFF30283D; // 哥德風深紫黑服裝
-            case 'C' -> 0xFFE9E1F2; // 服裝蕾絲與淺色裝飾
+            case 'H' -> 0xFF776391; // 銀紫髮陰影
+            case 'L' -> 0xFFAE9BC6; // 銀紫髮中間色
+            case 'V' -> 0xFFE0D5EF; // 銀紫髮亮部
+            case 'S' -> 0xFFFFE0D3; // 膚色
+            case 'B' -> 0xFF30273D; // 哥德風深紫黑服裝
+            case 'C' -> 0xFF8570A9; // 深紫裝飾
             default -> 0;
         };
     }
