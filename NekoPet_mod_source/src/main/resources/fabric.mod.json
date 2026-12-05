@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "nekopet",
+  "version": "1.0.0",
+  "name": "NekoPet",
+  "description": "畫面上的小貓咪",
+  "license": "CC0-1.0",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.nekopet.NekoPetClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
