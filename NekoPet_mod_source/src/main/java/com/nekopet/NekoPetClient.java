@@ -25,14 +25,14 @@ import net.fabricmc.loader.api.FabricLoader;
 /**
  * NekoPet - 原創 Q 版銀紫貓娘 HUD 寵物。
  * 角色影格取自同一張貓娘設計稿，轉成 96x96、31 色透明像素素材，
- * 並以獨立狀態機控制待機、眨眼、哭泣、睡眠與點擊生氣動畫。
+ * 並以簡單狀態機控制待機浮動、哭泣、睡眠與點擊生氣反應。
  * 不使用滑鼠眼球追蹤，也不沿用舊版的逐像素臉部重畫方式。
  */
 public class NekoPetClient implements ClientModInitializer {
     private static final int SPRITE_SIZE = 88;
     private static final int SOURCE_SIZE = 96;
     private static final long IDLE_SLEEP_MS = 60_000L;
-    private static final long ANGRY_MS = 900L;
+    private static final long ANGRY_MS = 1_400L;
     private static final long BLINK_PERIOD_MS = 4_700L;
     private static final long BLINK_LENGTH_MS = 125L;
     private static final float CRY_HEALTH_LIMIT = 6.0F;
@@ -133,12 +133,10 @@ public class NekoPetClient implements ClientModInitializer {
         "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA");
 
 
-    // 每組動畫以原始關鍵影格為基礎，額外計算中間影格；關鍵影格的時間間隔不變。
-    // IDLE：IDLE_A -> IDLE_B 每 360ms；SLEEP：SLEEP_A -> SLEEP_B 每 850ms。
-    private static final byte[][] IDLE_FRAMES = tweenLoop(IDLE_A, IDLE_B, 3);
+    // 哭泣使用補間影格；待機固定使用同一張圖，只做平滑上下浮動。
+    // 睡眠維持原始兩張影格，每 850ms 切換一次。
     private static final byte[][] CRY_FRAMES = tweenLoop(CRY, WORRIED, 3);
     private static final byte[][] SLEEP_FRAMES = { SLEEP_A, SLEEP_B };
-    private static final long IDLE_FRAME_MS = 120L;   // 3 張影格 = 360ms
     private static final long CRY_FRAME_MS = 63L;     // 3 張影格約 190ms
     private static final long SLEEP_FRAME_MS = 850L;  // 睡眠原始影格維持每 850ms 切換
 
@@ -239,10 +237,11 @@ public class NekoPetClient implements ClientModInitializer {
         }
 
         Mood mood;
-        if (client.player.getHealth() <= CRY_HEALTH_LIMIT) {
-            mood = Mood.CRYING;
-        } else if (now < angryUntil) {
+        // 點擊反應優先級最高，避免低血量狀態蓋掉生氣表情。
+        if (now < angryUntil) {
             mood = Mood.ANGRY;
+        } else if (client.player.getHealth() <= CRY_HEALTH_LIMIT) {
+            mood = Mood.CRYING;
         } else if (!chatting
                 && (client.level.isDarkOutside() || now - lastActivity > IDLE_SLEEP_MS)) {
             mood = Mood.SLEEPING;
@@ -267,13 +266,9 @@ public class NekoPetClient implements ClientModInitializer {
                 bob = (int) Math.round(Math.sin(now / 420.0) * 1.0);
             }
             default -> {
-                long blinkPhase = now % BLINK_PERIOD_MS;
-                if (blinkPhase < BLINK_LENGTH_MS) {
-                    frame = BLINK;
-                } else {
-                    frame = IDLE_FRAMES[(int) ((now / IDLE_FRAME_MS) % IDLE_FRAMES.length)];
-                    bob = (int) Math.round(Math.sin(now / 420.0) * 1.0);
-                }
+                // 待機不切換圖片影格，只讓同一張角色圖平滑上下呼吸浮動。
+                frame = IDLE_A;
+                bob = (int) Math.round(Math.sin(now / 520.0) * 2.0);
             }
         }
 
