@@ -25,19 +25,19 @@ import net.fabricmc.loader.api.FabricLoader;
 /**
  * NekoPet - 原創 Q 版銀紫貓娘 HUD 寵物。
  * 角色影格取自同一張貓娘設計稿，轉成 96x96、31 色透明像素素材，
- * 並以獨立狀態機控制待機、眨眼、開心、哭泣與睡眠動畫。
+ * 並以獨立狀態機控制待機、眨眼、哭泣、睡眠與點擊生氣動畫。
  * 不使用滑鼠眼球追蹤，也不沿用舊版的逐像素臉部重畫方式。
  */
 public class NekoPetClient implements ClientModInitializer {
     private static final int SPRITE_SIZE = 88;
     private static final int SOURCE_SIZE = 96;
     private static final long IDLE_SLEEP_MS = 60_000L;
-    private static final long HAPPY_MS = 1_100L;
-    private static final long BLINK_PERIOD_MS = 3_600L;
+    private static final long ANGRY_MS = 900L;
+    private static final long BLINK_PERIOD_MS = 4_700L;
     private static final long BLINK_LENGTH_MS = 125L;
     private static final float CRY_HEALTH_LIMIT = 6.0F;
 
-    private enum Mood { IDLE, HAPPY, CRYING, SLEEPING }
+    private enum Mood { IDLE, ANGRY, CRYING, SLEEPING }
 
     private static final int[] PALETTE = {
         0x00000000,
@@ -133,6 +133,16 @@ public class NekoPetClient implements ClientModInitializer {
         "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA");
 
 
+    // 每組動畫以原始關鍵影格為基礎，額外計算中間影格；關鍵影格的時間間隔不變。
+    // IDLE：IDLE_A -> IDLE_B 每 360ms；SLEEP：SLEEP_A -> SLEEP_B 每 850ms。
+    private static final byte[][] IDLE_FRAMES = tweenLoop(IDLE_A, IDLE_B, 3);
+    private static final byte[][] CRY_FRAMES = tweenLoop(CRY, WORRIED, 3);
+    private static final byte[][] SLEEP_FRAMES = { SLEEP_A, SLEEP_B };
+    private static final long IDLE_FRAME_MS = 120L;   // 3 張影格 = 360ms
+    private static final long CRY_FRAME_MS = 63L;     // 3 張影格約 190ms
+    private static final long SLEEP_FRAME_MS = 850L;  // 睡眠原始影格維持每 850ms 切換
+
+
     private static double posX = -1.0;
     private static double posY = -1.0;
     private static int left;
@@ -141,7 +151,7 @@ public class NekoPetClient implements ClientModInitializer {
     private static boolean moved;
     private static double grabX, grabY, startX, startY;
     private static long lastActivity = System.currentTimeMillis();
-    private static long happyUntil;
+    private static long angryUntil;
     private static double lastPlayerState;
 
     @Override
@@ -180,11 +190,12 @@ public class NekoPetClient implements ClientModInitializer {
 
     private static void pet(Minecraft client) {
         long now = System.currentTimeMillis();
-        happyUntil = now + HAPPY_MS;
+        angryUntil = now + ANGRY_MS;
         lastActivity = now;
+        // 被點到時短暫哈氣，並進入生氣表情。
         SoundEvent sound = SoundEvent.createVariableRangeEvent(
-                Identifier.fromNamespaceAndPath("minecraft", "entity.cat.ambient"));
-        client.getSoundManager().play(SimpleSoundInstance.forUI(sound, 1.25F, 1.0F));
+                Identifier.fromNamespaceAndPath("minecraft", "entity.cat.hiss"));
+        client.getSoundManager().play(SimpleSoundInstance.forUI(sound, 0.9F, 0.85F));
     }
 
     private static boolean inside(double x, double y) {
@@ -230,11 +241,11 @@ public class NekoPetClient implements ClientModInitializer {
         Mood mood;
         if (client.player.getHealth() <= CRY_HEALTH_LIMIT) {
             mood = Mood.CRYING;
-        } else if (!chatting && now > happyUntil
+        } else if (now < angryUntil) {
+            mood = Mood.ANGRY;
+        } else if (!chatting
                 && (client.level.isDarkOutside() || now - lastActivity > IDLE_SLEEP_MS)) {
             mood = Mood.SLEEPING;
-        } else if (now < happyUntil) {
-            mood = Mood.HAPPY;
         } else {
             mood = Mood.IDLE;
         }
@@ -242,17 +253,17 @@ public class NekoPetClient implements ClientModInitializer {
         byte[] frame;
         int bob = 0;
         switch (mood) {
-            case HAPPY -> {
-                frame = HAPPY;
-                bob = (int) Math.round(Math.sin(now / 125.0) * 1.5);
+            case ANGRY -> {
+                frame = IDLE_A;
+                // 生氣時輕微左右顫動，臉部怒眉與怒氣符號由獨立圖層繪製。
+                bob = (int) Math.round(Math.sin(now / 34.0) * 1.0);
             }
             case CRYING -> {
-                // 兩張同一角色的哭泣影格交替，搭配輕微顫動形成抽泣感。
-                frame = ((now / 190L) % 2L == 0L) ? CRY : WORRIED;
-                bob = (int) Math.round(Math.sin(now / 105.0) * 1.25);
+                frame = CRY_FRAMES[(int) ((now / CRY_FRAME_MS) % CRY_FRAMES.length)];
+                bob = (int) Math.round(Math.sin(now / 105.0) * 1.0);
             }
             case SLEEPING -> {
-                frame = ((now / 460L) % 2L == 0L) ? SLEEP_A : SLEEP_B;
+                frame = SLEEP_FRAMES[(int) ((now / SLEEP_FRAME_MS) % SLEEP_FRAMES.length)];
                 bob = (int) Math.round(Math.sin(now / 420.0) * 1.0);
             }
             default -> {
@@ -260,14 +271,14 @@ public class NekoPetClient implements ClientModInitializer {
                 if (blinkPhase < BLINK_LENGTH_MS) {
                     frame = BLINK;
                 } else {
-                    // 待機呼吸由同一角色的兩張連續影格與 1px 呼吸位移組成。
-                    frame = ((now / 360L) % 2L == 0L) ? IDLE_A : IDLE_B;
-                    bob = (int) Math.round(Math.sin(now / 420.0) * 1.25);
+                    frame = IDLE_FRAMES[(int) ((now / IDLE_FRAME_MS) % IDLE_FRAMES.length)];
+                    bob = (int) Math.round(Math.sin(now / 420.0) * 1.0);
                 }
             }
         }
 
         drawSprite(graphics, frame, left, top + bob);
+        if (mood == Mood.ANGRY) drawAngryMarks(graphics, left, top + bob);
         if (mood == Mood.SLEEPING) drawSleepMarks(graphics, left, top, now);
     }
 
@@ -293,6 +304,79 @@ public class NekoPetClient implements ClientModInitializer {
                 graphics.fill(x + start, y + row, x + col, y + row + 1, PALETTE[safeIndex]);
             }
         }
+    }
+
+    /** 建立 A→B→A 的往返動畫；steps=3 代表每段含兩張補間影格。 */
+    private static byte[][] tweenLoop(byte[] a, byte[] b, int steps) {
+        byte[][] frames = new byte[steps * 2][a.length];
+        for (int i = 0; i < steps; i++) {
+            double t = (double) i / steps;
+            frames[i] = interpolateFrame(a, b, t);
+        }
+        frames[steps] = b.clone();
+        for (int i = 1; i < steps; i++) {
+            frames[steps + i] = interpolateFrame(b, a, (double) i / steps);
+        }
+        return frames;
+    }
+
+    /** 以調色盤最近色計算像素補間，保持像素邊緣，不使用模糊縮放。 */
+    private static byte[] interpolateFrame(byte[] a, byte[] b, double t) {
+        byte[] out = new byte[a.length];
+        for (int i = 0; i < a.length; i++) {
+            int ia = a[i] & 0xFF;
+            int ib = b[i] & 0xFF;
+            if (ia == ib) {
+                out[i] = (byte) ia;
+            } else if (ia == 0 || ib == 0) {
+                out[i] = (byte) (t < 0.5 ? ia : ib);
+            } else {
+                int ca = PALETTE[Math.min(ia, PALETTE.length - 1)];
+                int cb = PALETTE[Math.min(ib, PALETTE.length - 1)];
+                int r = (int) Math.round(((ca >> 16) & 255) * (1.0 - t) + ((cb >> 16) & 255) * t);
+                int g = (int) Math.round(((ca >> 8) & 255) * (1.0 - t) + ((cb >> 8) & 255) * t);
+                int bl = (int) Math.round((ca & 255) * (1.0 - t) + (cb & 255) * t);
+                out[i] = (byte) nearestPalette(r, g, bl);
+            }
+        }
+        return out;
+    }
+
+    private static int nearestPalette(int r, int g, int b) {
+        int best = 1;
+        long bestDistance = Long.MAX_VALUE;
+        for (int i = 1; i < PALETTE.length; i++) {
+            int c = PALETTE[i];
+            long dr = r - ((c >> 16) & 255);
+            long dg = g - ((c >> 8) & 255);
+            long db = b - (c & 255);
+            long distance = dr * dr + dg * dg + db * db;
+            if (distance < bestDistance) {
+                bestDistance = distance;
+                best = i;
+            }
+        }
+        return best;
+    }
+
+    /** 點擊後短暫疊加怒眉、鼓臉與紅色怒氣符號。 */
+    private static void drawAngryMarks(GuiGraphicsExtractor graphics, int x, int y) {
+        int dark = 0xFF39283F;
+        int pink = 0xFFE98AA7;
+        int red = 0xFFE65B70;
+        // 斜向怒眉
+        graphics.fill(x + 28, y + 35, x + 34, y + 36, dark);
+        graphics.fill(x + 29, y + 34, x + 35, y + 35, dark);
+        graphics.fill(x + 51, y + 34, x + 57, y + 35, dark);
+        graphics.fill(x + 52, y + 35, x + 58, y + 36, dark);
+        // 鼓起的粉色臉頰
+        graphics.fill(x + 23, y + 46, x + 27, y + 49, pink);
+        graphics.fill(x + 60, y + 46, x + 64, y + 49, pink);
+        // 右上角像素怒氣符號
+        graphics.fill(x + 69, y + 8, x + 75, y + 10, red);
+        graphics.fill(x + 72, y + 10, x + 74, y + 14, red);
+        graphics.fill(x + 67, y + 13, x + 71, y + 15, red);
+        graphics.fill(x + 74, y + 14, x + 77, y + 16, red);
     }
 
     private static void drawSleepMarks(GuiGraphicsExtractor graphics, int x, int y, long now) {
