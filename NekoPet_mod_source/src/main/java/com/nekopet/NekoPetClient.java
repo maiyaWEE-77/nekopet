@@ -70,7 +70,9 @@ public class NekoPetClient implements ClientModInitializer {
         0xFF22203A,
         0xFF19152B,
         0xFF070538,
-        0xFF000002
+        0xFF000002,
+        // 第 33 個色票：原始像素影格確實使用索引 32，補齊避免繪製時越界。
+        0xFF000000
     };
 
     private static final byte[] IDLE_A = decode(
@@ -281,7 +283,9 @@ public class NekoPetClient implements ClientModInitializer {
                 }
                 int start = col++;
                 while (col < SPRITE_SIZE && (pixels[offset + col] & 0xFF) == index) col++;
-                graphics.fill(x + start, y + row, x + col, y + row + 1, PALETTE[index]);
+                // 防禦性保護：素材若出現超出色票範圍的索引，不讓 HUD 渲染崩潰。
+                int safeIndex = Math.min(index, PALETTE.length - 1);
+                graphics.fill(x + start, y + row, x + col, y + row + 1, PALETTE[safeIndex]);
             }
         }
     }
