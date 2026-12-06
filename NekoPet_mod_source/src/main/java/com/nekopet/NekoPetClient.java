@@ -29,11 +29,12 @@ import net.fabricmc.loader.api.FabricLoader;
  * 不使用滑鼠眼球追蹤，也不沿用舊版的逐像素臉部重畫方式。
  */
 public class NekoPetClient implements ClientModInitializer {
-    private static final int SPRITE_SIZE = 96;
+    private static final int SPRITE_SIZE = 88;
+    private static final int SOURCE_SIZE = 96;
     private static final long IDLE_SLEEP_MS = 60_000L;
     private static final long HAPPY_MS = 1_100L;
-    private static final long BLINK_PERIOD_MS = 4_700L;
-    private static final long BLINK_LENGTH_MS = 145L;
+    private static final long BLINK_PERIOD_MS = 3_600L;
+    private static final long BLINK_LENGTH_MS = 125L;
     private static final float CRY_HEALTH_LIMIT = 6.0F;
 
     private enum Mood { IDLE, HAPPY, CRYING, SLEEPING }
@@ -243,16 +244,16 @@ public class NekoPetClient implements ClientModInitializer {
         switch (mood) {
             case HAPPY -> {
                 frame = HAPPY;
-                bob = (int) Math.round(Math.sin(now / 95.0) * 2.0);
+                bob = (int) Math.round(Math.sin(now / 125.0) * 1.5);
             }
             case CRYING -> {
                 // 兩張同一角色的哭泣影格交替，搭配輕微顫動形成抽泣感。
-                frame = ((now / 260L) % 2L == 0L) ? CRY : WORRIED;
-                bob = (int) Math.round(Math.sin(now / 75.0) * 1.5);
+                frame = ((now / 190L) % 2L == 0L) ? CRY : WORRIED;
+                bob = (int) Math.round(Math.sin(now / 105.0) * 1.25);
             }
             case SLEEPING -> {
-                frame = ((now / 850L) % 2L == 0L) ? SLEEP_A : SLEEP_B;
-                bob = (int) Math.round(Math.sin(now / 520.0) * 1.0);
+                frame = ((now / 460L) % 2L == 0L) ? SLEEP_A : SLEEP_B;
+                bob = (int) Math.round(Math.sin(now / 420.0) * 1.0);
             }
             default -> {
                 long blinkPhase = now % BLINK_PERIOD_MS;
@@ -260,8 +261,8 @@ public class NekoPetClient implements ClientModInitializer {
                     frame = BLINK;
                 } else {
                     // 待機呼吸由同一角色的兩張連續影格與 1px 呼吸位移組成。
-                    frame = ((now / 720L) % 2L == 0L) ? IDLE_A : IDLE_B;
-                    bob = (int) Math.round(Math.sin(now / 650.0) * 1.0);
+                    frame = ((now / 360L) % 2L == 0L) ? IDLE_A : IDLE_B;
+                    bob = (int) Math.round(Math.sin(now / 420.0) * 1.25);
                 }
             }
         }
@@ -270,20 +271,24 @@ public class NekoPetClient implements ClientModInitializer {
         if (mood == Mood.SLEEPING) drawSleepMarks(graphics, left, top, now);
     }
 
-    /** 以透明索引像素繪製連續色塊，避免逐像素呼叫造成過多 HUD 指令。 */
+    /** 將 96x96 原始像素影格以最近鄰方式縮至 88x88，保持銳利像素邊緣。 */
     private static void drawSprite(GuiGraphicsExtractor graphics, byte[] pixels, int x, int y) {
         for (int row = 0; row < SPRITE_SIZE; row++) {
-            int offset = row * SPRITE_SIZE;
+            int sourceRow = row * SOURCE_SIZE / SPRITE_SIZE;
+            int offset = sourceRow * SOURCE_SIZE;
             int col = 0;
             while (col < SPRITE_SIZE) {
-                int index = pixels[offset + col] & 0xFF;
+                int sourceCol = col * SOURCE_SIZE / SPRITE_SIZE;
+                int index = pixels[offset + sourceCol] & 0xFF;
                 if (index == 0) {
                     col++;
                     continue;
                 }
                 int start = col++;
-                while (col < SPRITE_SIZE && (pixels[offset + col] & 0xFF) == index) col++;
-                // 防禦性保護：素材若出現超出色票範圍的索引，不讓 HUD 渲染崩潰。
+                while (col < SPRITE_SIZE
+                        && (pixels[offset + (col * SOURCE_SIZE / SPRITE_SIZE)] & 0xFF) == index) {
+                    col++;
+                }
                 int safeIndex = Math.min(index, PALETTE.length - 1);
                 graphics.fill(x + start, y + row, x + col, y + row + 1, PALETTE[safeIndex]);
             }
@@ -292,8 +297,8 @@ public class NekoPetClient implements ClientModInitializer {
 
     private static void drawSleepMarks(GuiGraphicsExtractor graphics, int x, int y, long now) {
         int rise = (int) ((now / 360L) % 5L);
-        int sx = x + 76;
-        int sy = y + 12 - rise;
+        int sx = x + 70;
+        int sy = y + 10 - rise;
         int blue = 0xFF8BB9F4;
         graphics.fill(sx, sy, sx + 5, sy + 1, blue);
         graphics.fill(sx + 3, sy + 1, sx + 4, sy + 2, blue);
