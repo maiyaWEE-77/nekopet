@@ -134,11 +134,9 @@ public class NekoPetClient implements ClientModInitializer {
 
 
     // 哭泣使用補間影格；待機固定使用同一張圖，只做平滑上下浮動。
-    // 睡眠維持原始兩張影格，每 850ms 切換一次。
+    // 睡眠固定使用單張閉眼影格，只顯示緩慢飄動的 ZZZ。
     private static final byte[][] CRY_FRAMES = tweenLoop(CRY, WORRIED, 3);
-    private static final byte[][] SLEEP_FRAMES = { SLEEP_A, SLEEP_B };
     private static final long CRY_FRAME_MS = 63L;     // 3 張影格約 190ms
-    private static final long SLEEP_FRAME_MS = 850L;  // 睡眠原始影格維持每 850ms 切換
 
 
     private static double posX = -1.0;
@@ -237,8 +235,12 @@ public class NekoPetClient implements ClientModInitializer {
         }
 
         Mood mood;
-        // 點擊反應優先級最高，避免低血量狀態蓋掉生氣表情。
-        if (now < angryUntil) {
+        // 夜晚打開聊天窗時，睡眠狀態優先，不被聊天互動切回待機或其他表情。
+        boolean nightChatSleep = chatting && client.level.isDarkOutside();
+        // 其他情況仍保留原本的生氣、低血量哭泣與閒置睡眠判斷。
+        if (nightChatSleep) {
+            mood = Mood.SLEEPING;
+        } else if (now < angryUntil) {
             mood = Mood.ANGRY;
         } else if (client.player.getHealth() <= CRY_HEALTH_LIMIT) {
             mood = Mood.CRYING;
@@ -262,8 +264,9 @@ public class NekoPetClient implements ClientModInitializer {
                 bob = (int) Math.round(Math.sin(now / 105.0) * 1.0);
             }
             case SLEEPING -> {
-                frame = SLEEP_FRAMES[(int) ((now / SLEEP_FRAME_MS) % SLEEP_FRAMES.length)];
-                bob = (int) Math.round(Math.sin(now / 420.0) * 1.0);
+                // 睡覺時固定使用閉眼影格，並在角色周圍補上蜷縮的身體輪廓。
+                frame = SLEEP_A;
+                bob = 0;
             }
             default -> {
                 // 待機不切換圖片影格，只讓同一張角色圖平滑上下呼吸浮動。
@@ -272,6 +275,7 @@ public class NekoPetClient implements ClientModInitializer {
             }
         }
 
+        if (mood == Mood.SLEEPING) drawSleepCurl(graphics, left, top);
         drawSprite(graphics, frame, left, top + bob);
         if (mood == Mood.ANGRY) drawAngryMarks(graphics, left, top + bob);
         if (mood == Mood.SLEEPING) drawSleepMarks(graphics, left, top, now);
@@ -374,15 +378,47 @@ public class NekoPetClient implements ClientModInitializer {
         graphics.fill(x + 74, y + 14, x + 77, y + 16, red);
     }
 
+    /** 以像素階梯輪廓補出蜷縮的身體與尾巴，讓睡姿看起來像縮成一團。 */
+    private static void drawSleepCurl(GuiGraphicsExtractor graphics, int x, int y) {
+        int outline = PALETTE[26];
+        int shadow = PALETTE[18];
+        int fur = PALETTE[10];
+        int light = PALETTE[5];
+
+        // 身體外側的弧形輪廓，從左下繞到右側。
+        graphics.fill(x + 10, y + 65, x + 19, y + 76, outline);
+        graphics.fill(x + 17, y + 72, x + 29, y + 82, outline);
+        graphics.fill(x + 27, y + 77, x + 58, y + 86, outline);
+        graphics.fill(x + 55, y + 72, x + 70, y + 84, outline);
+        graphics.fill(x + 66, y + 62, x + 79, y + 77, outline);
+        graphics.fill(x + 72, y + 48, x + 83, y + 66, outline);
+
+        // 內層毛色與高光，保留階梯狀像素邊緣。
+        graphics.fill(x + 13, y + 66, x + 19, y + 73, shadow);
+        graphics.fill(x + 20, y + 73, x + 29, y + 79, fur);
+        graphics.fill(x + 29, y + 78, x + 56, y + 83, fur);
+        graphics.fill(x + 56, y + 74, x + 67, y + 81, shadow);
+        graphics.fill(x + 68, y + 63, x + 76, y + 73, fur);
+        graphics.fill(x + 74, y + 50, x + 80, y + 64, shadow);
+        graphics.fill(x + 28, y + 78, x + 43, y + 80, light);
+    }
+
     private static void drawSleepMarks(GuiGraphicsExtractor graphics, int x, int y, long now) {
-        int rise = (int) ((now / 360L) % 5L);
-        int sx = x + 70;
-        int sy = y + 10 - rise;
+        // 貓娘本體保持靜止，只讓 ZZZ 字樣緩慢向上飄動。
+        int rise = (int) ((now / 420L) % 7L);
         int blue = 0xFF8BB9F4;
-        graphics.fill(sx, sy, sx + 5, sy + 1, blue);
-        graphics.fill(sx + 3, sy + 1, sx + 4, sy + 2, blue);
-        graphics.fill(sx + 1, sy + 2, sx + 2, sy + 3, blue);
-        graphics.fill(sx, sy + 3, sx + 5, sy + 4, blue);
+        drawPixelZ(graphics, x + 68, y + 20 - rise, 5, blue);
+        drawPixelZ(graphics, x + 75, y + 12 - rise, 4, blue);
+        drawPixelZ(graphics, x + 81, y + 5 - rise, 3, blue);
+    }
+
+    /** 以清晰像素筆畫繪製單個 Z，不切換或重畫貓娘本體。 */
+    private static void drawPixelZ(GuiGraphicsExtractor graphics, int x, int y, int size, int color) {
+        graphics.fill(x, y, x + size, y + 1, color);
+        for (int i = 1; i < size - 1; i++) {
+            graphics.fill(x + size - 1 - i, y + i, x + size - i, y + i + 1, color);
+        }
+        graphics.fill(x, y + size - 1, x + size, y + size, color);
     }
 
     private static byte[] decode(String encoded) {
